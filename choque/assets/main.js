@@ -386,7 +386,7 @@ document.querySelectorAll('a.btn[href^="mailto:"]').forEach((btn) => {
 
 // WhatsApp opens with a message already written for the page the visitor is on,
 // and the email gets a matching subject, so the studio knows what they saw
-const PROJECTS = { chavela: 'Chavela', 'mansa-galleta': 'Mansa Galleta', sultavolo: 'Sultavolo', 'fondas-de-colon': 'Fondas de Colón', 'ricketts-lab': 'Ricketts Lab' };
+const PROJECTS = { chavela: 'Chavela', 'mansa-galleta': 'Mansa Galleta', sultavolo: 'Sultavolo', 'fondas-de-colon': 'Fondas de Colón', 'ricketts-lab': 'Ricketts Lab', 'smile-journey': 'Smile Journey' };
 const SERVICES = { // [subject, phrase] in each language
   'branding-panama': { es: ['Branding', 'el branding para mi marca'], en: ['Branding', 'branding for my brand'] },
   'diseno-de-logos-panama': { es: ['Diseño de logo', 'el diseño de un logo'], en: ['Logo design', 'a logo design'] },
