@@ -520,33 +520,20 @@ html:has(dialog.brief[open]) { overflow: hidden; }
 .pref-src { display: flex; align-items: center; }
 .pref-src:not(:empty) { min-height: 44px; }
 
-/* ---------- Proyectos: el reel vive dentro de la sección ----------
-   Móvil y tablet: el reel va arriba (antes del título) y los proyectos en carrusel.
-   Escritorio: cuadrícula de 2 por fila con imágenes grandes; el reel es la primera. */
+/* ---------- Proyectos: una sola fila que se desliza ----------
+   Celular y tablet: carrusel con título, contador y flechas.
+   Escritorio: la misma fila con tarjetas más grandes; se asoma la siguiente
+   para invitar a deslizar, y las flechas quedan arriba a la derecha. */
 .work { display: flex; flex-direction: column; padding-top: 0; }
 .work-grid { display: contents; }
-.work .reel { order: -1; margin-bottom: clamp(32px, 6vw, 64px); }
-.reel-below, .reel-below-t { display: none; }
 @media (min-width: 900px) {
   .work { display: block; padding-top: clamp(32px, 5vw, 56px); }
-  .work .controls { display: none; }
-  .work > .head { justify-content: center; text-align: center; }
-  .work-grid {
-    display: grid; grid-template-columns: 1fr 1fr; align-items: start;
-    gap: clamp(40px, 4vw, 64px) clamp(16px, 2vw, 28px);
-    max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter);
-  }
-  .work-grid .track { display: contents; }
-  .work .reel { order: 0; margin: 0; padding: 0; max-width: none; }
-  .work .reel-frame { aspect-ratio: 4 / 5; }
-  .work .reel-toggle { top: 12px; right: 12px; }
-  .work .reel-cap { right: 170px; }
-  .work .reel-name { font-size: clamp(40px, 5vw, 72px); }
-  .reel-below { display: block; margin-top: 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
-  .reel-below-t { display: block; margin-top: 4px; font-size: clamp(19px, 1.8vw, 22px); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
-  .work .card { scroll-snap-align: none; }
+  .work-grid { display: block; }
+  .work .track { grid-auto-columns: clamp(360px, 36vw, 620px); gap: clamp(16px, 1.6vw, 24px); }
   .work .card .media { border-radius: 24px; }
-  .work .reel-frame { border-radius: 24px; }
+  .work .track { cursor: grab; }
+  .work .track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .work .track.dragging a { pointer-events: none; }
 }
 
 /* ---------- Barra superior: estado a la izquierda, imagotipo al centro, menú a la derecha ---------- */
@@ -599,7 +586,7 @@ html:has(dialog.brief[open]) { overflow: hidden; }
   .hero { padding-bottom: clamp(28px, 4vw, 48px); }
   .hero .actions { display: none; }
   .work { padding-top: 0; }
-  .work > .head { margin: 0; }
+  .work > .head { justify-content: flex-end; margin: 0 auto 16px; }
   .work > .head .label { display: none; }
   .work > .head .h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
