@@ -257,39 +257,116 @@ if (words.length > 1) {
   else setInterval(() => { if (!document.hidden) nextWord(); }, 2800);
 }
 
-// Carousel
+// Carousel: an endless row. Two copies of the projects follow the originals, and once the row has
+// gone a full lap it jumps back by exactly one lap (the copies look identical), so after the last
+// project the first one comes again.
 const track = document.getElementById('track');
 if (track) {
   const cards = [...track.children];
+  const n = cards.length;
+  for (let k = 0; k < 2; k++) cards.forEach((c) => {
+    const d = c.cloneNode(true);
+    d.removeAttribute('id');
+    d.setAttribute('aria-hidden', 'true');
+    d.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    d.querySelectorAll('a, button, video').forEach((x) => { x.tabIndex = -1; });
+    d.querySelectorAll('.reveal').forEach((x) => x.classList.add('in'));
+    track.appendChild(d);
+  });
+  const all = [...track.children];
+  const rel = (i) => all[i].offsetLeft - all[0].offsetLeft;
+  const lap = () => rel(n);
+
   const prev = document.getElementById('prev'), next = document.getElementById('next');
   const cur = document.getElementById('cur');
-  const pad = (n) => String(n).padStart(2, '0');
-  document.getElementById('tot').textContent = pad(cards.length);
+  const pad = (k) => String(k).padStart(2, '0');
+  document.getElementById('tot').textContent = pad(n);
   const index = () => {
-    const start = cards[0].offsetLeft;
     let best = 0, d = Infinity;
-    cards.forEach((c, i) => { const k = Math.abs(c.offsetLeft - start - track.scrollLeft); if (k < d) { d = k; best = i; } });
+    all.forEach((c, i) => { const k = Math.abs(rel(i) - track.scrollLeft); if (k < d) { d = k; best = i; } });
     return best;
   };
-  const update = () => {
-    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    cur.textContent = pad(end ? cards.length : index() + 1);
-    prev.disabled = track.scrollLeft < 4;
-    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  // scroll position at which the last project sits fully in view, against the right edge
+  const endLeft = () => {
+    const cs = getComputedStyle(track);
+    return parseFloat(cs.paddingLeft) + rel(n - 1) + all[n - 1].offsetWidth + parseFloat(cs.paddingRight) - track.clientWidth;
   };
+  const update = () => {
+    const W = lap(), m = ((track.scrollLeft % W) + W) % W, e = endLeft();
+    const atEnd = e > 0 && Math.abs(m - e) < 2;
+    cur.textContent = pad(atEnd ? n : (index() % n) + 1);
+    prev.disabled = track.scrollLeft < 4;
+  };
+
+  // Desktop: scrolling down through the projects pins the row and walks it sideways past the last
+  // project, then the page carries on. A sideways swipe, drag or the arrows move the row on its own.
+  const section = track.closest('.work');
+  const wide = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  let pin = null, spacer = null, start = 0, dist = 0, base = 0, prog = 0, own = null, drag = null, settle;
+  const setLeft = (v) => { own = v; track.scrollLeft = v; };
+  const wrap = () => {
+    if (drag) return;
+    const W = lap();
+    if (W > 0 && track.scrollLeft >= W - 1) { base -= W; setLeft(track.scrollLeft - W); }
+  };
+  const navH = () => (document.querySelector('.nav')?.offsetHeight || 60);
+  const onScroll = () => {
+    if (!pin) return;
+    prog = Math.max(0, Math.min(dist, scrollY - start));
+    const W = lap();
+    const v = (((base + prog) % W) + W) % W;
+    if (Math.abs(track.scrollLeft - v) > 0.5) setLeft(v);
+  };
+  const layout = () => {
+    if (!pin) return;
+    dist = Math.max(0, endLeft());
+    const vh = innerHeight, ph = pin.offsetHeight;
+    const top = Math.min(Math.max(navH() + 16, (vh - ph) / 2 + navH() / 2), vh - ph - 16);
+    section.style.setProperty('--pin-top', top + 'px');
+    spacer.style.height = dist + 'px';
+    // measured from the section: the pin itself moves while it is stuck
+    start = Math.max(0, section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop) - top);
+    onScroll();
+  };
+  const enable = () => {
+    if (pin || reduce || !wide.matches || !section) return;
+    pin = document.createElement('div');
+    pin.className = 'pin';
+    while (section.firstChild) pin.appendChild(section.firstChild);
+    spacer = document.createElement('div');
+    spacer.setAttribute('aria-hidden', 'true');
+    section.append(pin, spacer);
+    section.classList.add('pinned');
+    base = track.scrollLeft; prog = 0;
+  };
+  const disable = () => {
+    if (!pin) return;
+    while (pin.firstChild) section.insertBefore(pin.firstChild, pin);
+    pin.remove(); spacer.remove(); pin = spacer = null;
+    section.classList.remove('pinned');
+  };
+  const sync = () => { wide.matches && !reduce ? enable() : disable(); layout(); update(); };
+
+  track.addEventListener('scroll', () => {
+    if (own !== null && Math.abs(track.scrollLeft - own) < 1) own = null;
+    else { own = null; base = track.scrollLeft - prog; }   // the visitor moved the row
+    requestAnimationFrame(update);
+    clearTimeout(settle); settle = setTimeout(wrap, 160);
+  }, { passive: true });
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { layout(); update(); });
+  addEventListener('load', layout);
+  wide.addEventListener('change', sync);
+  cards.forEach((c) => c.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', layout, { once: true })));
+
   const go = (dir) => {
-    const i = Math.max(0, Math.min(cards.length - 1, index() + dir));
-    const left = cards[i].offsetLeft - cards[0].offsetLeft;
-    track.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+    const i = Math.max(0, Math.min(all.length - 1, index() + dir));
+    track.scrollTo({ left: rel(i), behavior: reduce ? 'auto' : 'smooth' });
   };
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
-  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  addEventListener('resize', update);
-  update();
 
   // Desktop: drag the row with the mouse; a drag never opens the card it started on
-  let drag = null;
   track.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag = { x: e.clientX, left: track.scrollLeft, moved: false };
@@ -299,7 +376,7 @@ if (track) {
     const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) < 6) return;
     if (!drag.moved) { drag.moved = true; track.classList.add('dragging'); }
-    track.scrollLeft = drag.left - dx;
+    track.scrollLeft = Math.max(0, drag.left - dx);
   });
   addEventListener('pointerup', () => {
     if (!drag || drag.suppress) return;
@@ -312,9 +389,11 @@ if (track) {
   track.addEventListener('click', (e) => { if (drag && drag.suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
   track.addEventListener('dragstart', (e) => e.preventDefault());
 
+  sync();
+
   // Deep link to a project card (#chavela, #mansa-galleta…)
   const target = location.hash && track.querySelector(location.hash);
-  if (target) track.scrollLeft = target.offsetLeft - cards[0].offsetLeft;
+  if (target) { const left = rel(cards.indexOf(target)); base = left - prog; setLeft(left); }
 }
 
 // Reel: flips through project photos; the link always points to the visible project
