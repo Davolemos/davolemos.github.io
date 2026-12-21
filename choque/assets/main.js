@@ -286,6 +286,30 @@ if (track) {
   addEventListener('resize', update);
   update();
 
+  // Desktop: drag the row with the mouse; a drag never opens the card it started on
+  let drag = null;
+  track.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, left: track.scrollLeft, moved: false };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag || drag.suppress) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; track.classList.add('dragging'); }
+    track.scrollLeft = drag.left - dx;
+  });
+  addEventListener('pointerup', () => {
+    if (!drag || drag.suppress) return;
+    const moved = drag.moved; drag = null;
+    if (!moved) return;
+    track.classList.remove('dragging');
+    go(0);
+    drag = { suppress: true }; setTimeout(() => { drag = null; }, 0);
+  });
+  track.addEventListener('click', (e) => { if (drag && drag.suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
+  track.addEventListener('dragstart', (e) => e.preventDefault());
+
   // Deep link to a project card (#chavela, #mansa-galleta…)
   const target = location.hash && track.querySelector(location.hash);
   if (target) track.scrollLeft = target.offsetLeft - cards[0].offsetLeft;
