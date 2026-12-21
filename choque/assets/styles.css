@@ -255,6 +255,7 @@ section { scroll-margin-top: 90px; }
 .card { scroll-snap-align: start; scroll-margin-top: 90px; }
 .card > a, .card > div { display: block; height: 100%; }
 .card .media { aspect-ratio: 4 / 5; }
+.work .card .media { border-radius: 0; }
 .card .media img, .card .media video { transition: transform 700ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .card a:hover .media img, .card a:hover .media video { transform: scale(1.03); } }
 .tag {
@@ -392,6 +393,10 @@ footer.site .privacy-body a { display: inline; min-height: 0; color: var(--bg); 
 .js .reveal.in { opacity: 1; transform: none; }
 .js .media.reveal { opacity: 1; transform: none; clip-path: inset(10% 0 0 0 round 20px); transition: clip-path 900ms var(--ease-in-out); }
 .js .media.reveal.in { clip-path: inset(0 0 0 0 round 20px); }
+/* Tarjetas de proyectos del inicio: esquinas rectas también durante la animación */
+.js .work .card .media.reveal { clip-path: inset(10% 0 0 0); }
+.js .work .card .media.reveal.in { clip-path: inset(0); }
+@media (prefers-reduced-motion: reduce) { .js .work .card .media.reveal { clip-path: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -530,7 +535,6 @@ html:has(dialog.brief[open]) { overflow: hidden; }
   .work { display: block; padding-top: clamp(32px, 5vw, 56px); }
   .work-grid { display: block; }
   .work .track { grid-auto-columns: clamp(360px, 36vw, 620px); gap: clamp(16px, 1.6vw, 24px); }
-  .work .card .media { border-radius: 24px; }
   .work .track { cursor: grab; }
   .work .track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
   .work .track.dragging a { pointer-events: none; }
