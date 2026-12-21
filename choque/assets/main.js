@@ -328,7 +328,7 @@ if (track) {
     section.style.setProperty('--pin-top', top + 'px');
     spacer.style.height = dist + 'px';
     // measured from the section: the pin itself moves while it is stuck
-    start = section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop) - top;
+    start = Math.max(0, section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop) - top);
     onScroll();
   };
   const onScroll = () => {

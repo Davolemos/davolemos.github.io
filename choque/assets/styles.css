@@ -650,3 +650,7 @@ html:has(dialog.brief[open]) { overflow: hidden; }
 
 /* Computadora: imagotipo más grande en la barra (mismo ancho visual que la referencia) */
 @media (min-width: 900px) { .nav .logo img { height: 44px; } }
+
+/* Inicio sin titular: la página arranca directo con los proyectos, justo debajo de la barra */
+main > h1.sr-only + .work { padding-top: 84px; }
+@media (min-width: 900px) { main > h1.sr-only + .work { padding-top: 76px; } }
