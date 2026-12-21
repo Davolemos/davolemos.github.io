@@ -644,9 +644,11 @@ html:has(dialog.brief[open]) { overflow: hidden; }
   .work .track { padding-inline: 16px; scroll-padding-inline: 16px; }
 }
 
-/* Al bajar con la rueda, la fila de proyectos se queda fija y recorre todos los proyectos antes de seguir */
-.work.pinned .pin { position: sticky; top: var(--pin-top, 76px); }
-.work.pinned .track { scroll-snap-type: none; grid-auto-columns: min(clamp(360px, 36vw, 620px), calc((100vh - 270px) * 0.8)); }
+/* Computadora: cada tarjeta cabe completa en la pantalla; la fila se recorre deslizando de lado
+   (trackpad o Magic Mouse), arrastrando o con las flechas, y la rueda sigue bajando la página */
+@media (min-width: 900px) {
+  .work .track { grid-auto-columns: min(clamp(360px, 36vw, 620px), calc((100vh - 270px) * 0.8)); }
+}
 
 /* Computadora: imagotipo más grande en la barra (mismo ancho visual que la referencia) */
 @media (min-width: 900px) { .nav .logo img { height: 44px; } }
