@@ -654,3 +654,8 @@ html:has(dialog.brief[open]) { overflow: hidden; }
 /* Inicio sin titular: la página arranca directo con los proyectos, justo debajo de la barra */
 main > h1.sr-only + .work { padding-top: 84px; }
 @media (min-width: 900px) { main > h1.sr-only + .work { padding-top: 76px; } }
+
+/* Inicio: el nombre y la categoría van arriba de la foto; la frase sigue debajo */
+.work .card > a { display: flex; flex-direction: column; }
+.work .card .name { order: -1; margin: 0 0 12px; }
+.work .card h3 { margin-top: 14px; }
