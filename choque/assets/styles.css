@@ -589,9 +589,9 @@ html:has(dialog.brief[open]) { overflow: hidden; }
   .hero { padding-bottom: clamp(28px, 4vw, 48px); }
   .hero .actions { display: none; }
   .work { padding-top: 0; }
-  .work > .head { justify-content: flex-end; margin: 0 auto 16px; }
-  .work > .head .label { display: none; }
-  .work > .head .h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .work .head { justify-content: flex-end; margin: 0 auto 16px; }
+  .work .head .label { display: none; }
+  .work .head .h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Texto largo en páginas de servicio */
@@ -631,3 +631,31 @@ html:has(dialog.brief[open]) { overflow: hidden; }
   .nav::after { left: 10px; right: 10px; }
   .nav .logo img { height: 20px; }
 }
+
+/* Computadora: titular en una sola línea */
+@media (min-width: 900px) {
+  .hero h1 br { display: none; }
+  .hero h1 { white-space: nowrap; font-size: clamp(44px, 6.8vw, 150px); }
+}
+
+/* Computadora: los proyectos van de borde a borde, alineados con la línea de la barra superior */
+@media (min-width: 900px) {
+  .work .head { max-width: none; padding-inline: 16px; }
+  .work .track { padding-inline: 16px; scroll-padding-inline: 16px; }
+}
+
+/* Al bajar con la rueda, la fila de proyectos se queda fija y recorre todos los proyectos antes de seguir */
+.work.pinned .pin { position: sticky; top: var(--pin-top, 76px); }
+.work.pinned .track { scroll-snap-type: none; grid-auto-columns: min(clamp(360px, 36vw, 620px), calc((100vh - 270px) * 0.8)); }
+
+/* Computadora: imagotipo más grande en la barra (mismo ancho visual que la referencia) */
+@media (min-width: 900px) { .nav .logo img { height: 44px; } }
+
+/* Inicio sin titular: la página arranca directo con los proyectos, justo debajo de la barra */
+main > h1.sr-only + .work { padding-top: 84px; }
+@media (min-width: 900px) { main > h1.sr-only + .work { padding-top: 76px; } }
+
+/* Inicio: el nombre y la categoría van arriba de la foto; la frase sigue debajo */
+.work .card > a { display: flex; flex-direction: column; }
+.work .card .name { order: -1; margin: 0 0 12px; }
+.work .card h3 { margin-top: 14px; }

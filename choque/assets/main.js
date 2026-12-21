@@ -272,13 +272,18 @@ if (track) {
     return best;
   };
   const update = () => {
-    cur.textContent = pad(index() + 1);
+    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    cur.textContent = pad(end ? cards.length : index() + 1);
     prev.disabled = track.scrollLeft < 4;
     next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
   };
+  let pin = null, spacer = null, start = 0, dist = 0, setLeft = null;
   const go = (dir) => {
     const i = Math.max(0, Math.min(cards.length - 1, index() + dir));
-    track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    const left = cards[i].offsetLeft - cards[0].offsetLeft;
+    // when the row is pinned the page scroll drives it, so move the page instead
+    if (pin) scrollTo({ top: start + Math.min(left, dist), behavior: 'smooth' });
+    else track.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
   };
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
@@ -310,9 +315,67 @@ if (track) {
   track.addEventListener('click', (e) => { if (drag && drag.suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
   track.addEventListener('dragstart', (e) => e.preventDefault());
 
+  // Desktop: scrolling down through the projects pins the row and walks it sideways to the last
+  // project, then the page carries on. Dragging, arrows and trackpad swipes move the page with it.
+  const section = track.closest('.work');
+  const wide = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  const navH = () => (document.querySelector('.nav')?.offsetHeight || 60);
+  const layout = () => {
+    if (!pin) return;
+    dist = Math.max(0, track.scrollWidth - track.clientWidth);
+    const vh = innerHeight, ph = pin.offsetHeight;
+    const top = Math.min(Math.max(navH() + 16, (vh - ph) / 2 + navH() / 2), vh - ph - 16);
+    section.style.setProperty('--pin-top', top + 'px');
+    spacer.style.height = dist + 'px';
+    // measured from the section: the pin itself moves while it is stuck
+    start = Math.max(0, section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop) - top);
+    onScroll();
+  };
+  const onScroll = () => {
+    if (!pin) return;
+    const left = Math.max(0, Math.min(dist, scrollY - start));
+    if (Math.abs(track.scrollLeft - left) > 0.5) { setLeft = left; track.scrollLeft = left; }
+  };
+  const onTrack = () => {
+    if (!pin) return;
+    if (setLeft !== null && Math.abs(track.scrollLeft - setLeft) < 1) { setLeft = null; return; }
+    setLeft = null;
+    const y = start + track.scrollLeft;
+    if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
+  };
+  const enable = () => {
+    if (pin || reduce || !wide.matches || !section) return;
+    pin = document.createElement('div');
+    pin.className = 'pin';
+    while (section.firstChild) pin.appendChild(section.firstChild);
+    spacer = document.createElement('div');
+    spacer.setAttribute('aria-hidden', 'true');
+    section.append(pin, spacer);
+    section.classList.add('pinned');
+    layout();
+  };
+  const disable = () => {
+    if (!pin) return;
+    while (pin.firstChild) section.insertBefore(pin.firstChild, pin);
+    pin.remove(); spacer.remove(); pin = spacer = null;
+    section.classList.remove('pinned');
+  };
+  const sync = () => { wide.matches && !reduce ? enable() : disable(); layout(); };
+  wide.addEventListener('change', sync);
+  addEventListener('resize', layout);
+  addEventListener('load', layout);
+  addEventListener('scroll', onScroll, { passive: true });
+  track.addEventListener('scroll', onTrack, { passive: true });
+  track.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', layout, { once: true }));
+  sync();
+
   // Deep link to a project card (#chavela, #mansa-galleta…)
   const target = location.hash && track.querySelector(location.hash);
-  if (target) track.scrollLeft = target.offsetLeft - cards[0].offsetLeft;
+  if (target) {
+    const left = target.offsetLeft - cards[0].offsetLeft;
+    if (pin) requestAnimationFrame(() => scrollTo(0, start + Math.min(left, dist)));
+    else track.scrollLeft = left;
+  }
 }
 
 // Reel: flips through project photos; the link always points to the visible project
