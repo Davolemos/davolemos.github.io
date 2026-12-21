@@ -673,3 +673,45 @@ main > h1.sr-only + .work { padding-top: 84px; }
 /* Computadora: al bajar con la rueda la fila se queda fija y avanza de lado hasta pasar el último proyecto */
 .work.pinned .pin { position: sticky; top: var(--pin-top, 76px); }
 .work.pinned .track { scroll-snap-type: none; }
+
+/* ---------- Móvil: barra con el logo a la izquierda y el botón "Menú" con texto ---------- */
+@media (max-width: 600px) {
+  .nav { grid-template-columns: auto 1fr auto; padding: 8px 16px; min-height: 64px; }
+  .nav::after { left: 16px; right: 16px; }
+  .nav .logo { grid-column: 1; justify-self: start; }
+  .nav .logo img { height: 32px; }
+  .nav .nav-status { display: none; }
+  .nav nav { grid-column: 3; gap: 6px; }
+  .nav .menu-btn { font-size: 15px; gap: 0; width: auto; padding: 0 20px; }
+  .nav .menu-btn .bars { display: none; }
+}
+
+/* ---------- Móvil y tablet: proyectos uno debajo del otro, a todo el ancho,
+   con el nombre sobre la foto y el botón "Ver caso" debajo ---------- */
+@media (max-width: 899px) {
+  .work .track {
+    grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr;
+    overflow: visible; scroll-snap-type: none; gap: 16px; padding: 0 16px;
+  }
+  .work .track > li[aria-hidden="true"] { display: none; }
+  .work .card > a { position: relative; display: block; }
+  .work .card .media { aspect-ratio: 3 / 4; }
+  .work .card .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 55%); pointer-events: none; }
+  .work .card .name {
+    position: absolute; left: 16px; right: 16px; bottom: 96px; z-index: 2; margin: 0;
+    text-align: center; color: #fff; font-size: clamp(32px, 10vw, 48px); font-weight: 500;
+    line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; pointer-events: none;
+  }
+  .work .card .name-tag { display: none; }
+  .work .card h3 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .work .card .case-link {
+    left: 50%; right: auto; bottom: 32px; transform: translateX(-50%);
+    min-height: 48px; padding: 0 26px; font-size: 17px; color: #fff;
+    background: rgb(255 255 255 / 0.26); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  }
+  .work .card .case-link svg { display: none; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .work .track { grid-template-columns: 1fr 1fr; }
+  .work .card .name { font-size: clamp(28px, 5vw, 40px); }
+}
