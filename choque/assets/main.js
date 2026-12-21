@@ -264,18 +264,29 @@ const track = document.getElementById('track');
 if (track) {
   const cards = [...track.children];
   const n = cards.length;
-  for (let k = 0; k < 2; k++) cards.forEach((c) => {
-    const d = c.cloneNode(true);
-    d.removeAttribute('id');
-    d.setAttribute('aria-hidden', 'true');
-    d.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-    d.querySelectorAll('a, button, video').forEach((x) => { x.tabIndex = -1; });
-    d.querySelectorAll('.reveal').forEach((x) => x.classList.add('in'));
-    track.appendChild(d);
-  });
-  const all = [...track.children];
+  // The copies are only made where the row is a sideways row (900px and up); on phones the
+  // projects are stacked, and extra copies of the animated covers would only cost data and
+  // can stop iOS from playing the real one.
+  let all = cards;
+  const rowView = matchMedia('(min-width: 900px)');
+  const makeCopies = () => {
+    if (all.length > n || !rowView.matches) return;
+    for (let k = 0; k < 2; k++) cards.forEach((c) => {
+      const d = c.cloneNode(true);
+      d.removeAttribute('id');
+      d.setAttribute('aria-hidden', 'true');
+      d.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+      d.querySelectorAll('a, button, video').forEach((x) => { x.tabIndex = -1; });
+      d.querySelectorAll('.reveal').forEach((x) => x.classList.add('in'));
+      d.querySelectorAll('video[autoplay]').forEach((v) => { v.muted = true; v.play().catch(() => {}); });
+      track.appendChild(d);
+    });
+    all = [...track.children];
+  };
+  makeCopies();
+  rowView.addEventListener('change', () => { makeCopies(); update(); });
   const rel = (i) => all[i].offsetLeft - all[0].offsetLeft;
-  const lap = () => rel(n);
+  const lap = () => (all.length > n ? rel(n) : 0);
 
   const prev = document.getElementById('prev'), next = document.getElementById('next');
   const cur = document.getElementById('cur');
@@ -292,7 +303,7 @@ if (track) {
     return parseFloat(cs.paddingLeft) + rel(n - 1) + all[n - 1].offsetWidth + parseFloat(cs.paddingRight) - track.clientWidth;
   };
   const update = () => {
-    const W = lap(), m = ((track.scrollLeft % W) + W) % W, e = endLeft();
+    const W = lap(), m = W ? ((track.scrollLeft % W) + W) % W : track.scrollLeft, e = endLeft();
     const atEnd = e > 0 && Math.abs(m - e) < 2;
     cur.textContent = pad(atEnd ? n : (index() % n) + 1);
     prev.disabled = track.scrollLeft < 4;
@@ -314,7 +325,7 @@ if (track) {
     if (!pin) return;
     prog = Math.max(0, Math.min(dist, scrollY - start));
     const W = lap();
-    const v = (((base + prog) % W) + W) % W;
+    const v = W ? (((base + prog) % W) + W) % W : Math.max(0, base + prog);
     if (Math.abs(track.scrollLeft - v) > 0.5) setLeft(v);
   };
   const layout = () => {
@@ -584,7 +595,13 @@ document.querySelectorAll('video[autoplay]').forEach((v) => {
     btn.innerHTML = paused ? PLAY_ICON : PAUSE_ICON;
     btn.setAttribute('aria-label', paused ? t('playAnim') : t('pauseAnim'));
   };
-  btn.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  btn.addEventListener('click', () => { if (v.paused) { v.dataset.userPaused = ''; v.play().catch(() => {}); } else { v.dataset.userPaused = '1'; v.pause(); } });
+  // iOS sometimes leaves an autoplay cover on its poster; start it once it is on screen
+  if (!reduce && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting && v.paused && !v.dataset.userPaused) { v.muted = true; v.play().catch(() => {}); }
+    }), { threshold: 0.2 }).observe(v);
+  }
   v.addEventListener('play', sync);
   v.addEventListener('pause', sync);
   document.addEventListener('langchange', sync);
