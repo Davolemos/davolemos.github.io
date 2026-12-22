@@ -605,6 +605,7 @@ document.querySelectorAll('video[autoplay]').forEach((v) => {
   v.addEventListener('play', sync);
   v.addEventListener('pause', sync);
   document.addEventListener('langchange', sync);
+  if (host.closest('[aria-hidden="true"]')) btn.tabIndex = -1;   // copies of the endless row stay out of the tab order
   host.append(btn);
   sync();
 });
