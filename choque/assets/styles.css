@@ -739,3 +739,23 @@ main > h1.sr-only + .work { padding-top: 84px; }
 @media (min-width: 900px) and (max-height: 760px) {
   .work .track { grid-auto-columns: min(clamp(360px, 36vw, 620px), calc((100vh - 300px) * 0.8)); }
 }
+
+/* ---------- ¿Cuánto cuesta? (precios desde) ---------- */
+.pricing { padding-bottom: clamp(64px, 10vw, 128px); }
+.price-grid { display: grid; gap: 12px; }
+@media (min-width: 800px) { .price-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.price-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  min-height: clamp(200px, 26vw, 360px); padding: clamp(24px, 2.4vw, 32px);
+  border-radius: clamp(24px, 2vw, 28px); background: var(--surface);
+}
+.price-card .n { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-2); }
+.price-card h3 { margin-top: 12px; font-size: clamp(28px, 2.6vw, 36px); line-height: 1.05; letter-spacing: -0.03em; }
+.price-card .from { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+.price-card .amount { margin-top: 4px; font-size: clamp(56px, 5.6vw, 80px); line-height: 1; font-weight: 500; letter-spacing: -0.05em; }
+.price-card.dark { background: var(--ink); color: var(--bg); }
+.price-card.dark .n, .price-card.dark .from { color: #B9B8B1; }
+.price-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; margin-top: clamp(28px, 4vw, 48px); }
+.price-foot p { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.02; font-weight: 500; letter-spacing: -0.04em; max-width: 22ch; }
+.price-foot .mute { color: #85847E; }
+@media (max-width: 799px) { .price-foot .btn { width: 100%; } }
